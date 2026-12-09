@@ -1,0 +1,23 @@
+Dec  9 02:14:03 server sshd[1234]: Failed password for root from 203.0.113.45 port 51234 ssh2
+Dec  9 02:14:21 server sshd[1234]: Failed password for root from 203.0.113.45 port 51235 ssh2
+Dec  9 02:14:40 server sshd[1234]: Failed password for root from 203.0.113.45 port 51236 ssh2
+Dec  9 02:15:02 server sshd[1234]: Failed password for root from 203.0.113.45 port 51237 ssh2
+Dec  9 02:15:25 server sshd[1234]: Failed password for root from 203.0.113.45 port 51238 ssh2
+Dec  9 02:15:47 server sshd[1234]: Failed password for root from 203.0.113.45 port 51239 ssh2
+Dec  9 02:30:11 server sshd[1234]: Accepted password for mohamed from 192.168.1.10 port 51240 ssh2
+Dec  9 03:05:00 server sudo: mohamed : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/mohamed ; USER=root ; COMMAND=/bin/bash
+Dec  9 08:12:00 router dhcpd: DHCPACK on 192.168.1.25 to aa:bb:cc:dd:ee:ff (unknown-phone) via eth0
+Dec  9 08:12:05 router dhcpd: DHCPACK on 192.168.1.10 to 00:11:22:33:44:55 (mohamed-laptop) via eth0
+Dec  9 09:00:00 firewall: Connection from 198.51.100.23 to port 22
+Dec  9 09:00:12 firewall: Connection from 198.51.100.23 to port 80
+Dec  9 09:00:25 firewall: Connection from 198.51.100.23 to port 443
+Dec  9 09:00:40 firewall: Connection from 198.51.100.23 to port 21
+Dec  9 09:01:02 firewall: Connection from 198.51.100.23 to port 25
+Dec  9 09:01:20 firewall: Connection from 198.51.100.23 to port 3306
+Dec  9 09:01:35 firewall: Connection from 198.51.100.23 to port 8080
+Dec  9 09:01:50 firewall: Connection from 198.51.100.23 to port 53
+Dec  9 09:02:05 firewall: Connection from 198.51.100.23 to port 139
+Dec  9 09:02:20 firewall: Connection from 198.51.100.23 to port 445
+Dec  9 10:00:00 server sshd[1234]: Failed password for root from 198.51.100.23 port 51241 ssh2
+Dec  9 10:05:00 server sshd[1234]: Failed password for root from 192.0.2.99 port 51242 ssh2
+Dec  9 12:00:00 server sshd[1234]: Accepted password for mohamed from 192.168.1.10 port 51243 ssh2

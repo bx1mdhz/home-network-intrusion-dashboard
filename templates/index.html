@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Network Intrusion Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>Home Network Intrusion Dashboard <small>v1 — BIG</small></h1>
+
+<div class="warning">
+⚠️ <strong>Legal warning:</strong> analyse <strong>your own logs only</strong>
+(your home server, your router, your office). This tool only reads log
+lines — it never touches the network and contains no exploit code.
+</div>
+
+{% if message %}<div class="message">{{ message }}</div>{% endif %}
+{% if result %}
+<div class="message">Ingested {{ result.events_parsed }} events — {{ result.alerts|length }} alerts, network score {{ result.score }}/100 (grade {{ result.grade }}).</div>
+{% endif %}
+
+<div class="card">
+  <h2>Ingest a log</h2>
+  <form action="{{ url_for('ingest_route') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="logfile">
+    <button type="submit">Ingest log file</button>
+  </form>
+  <form action="{{ url_for('ingest_route') }}" method="post">
+    <textarea name="logtext" rows="4" placeholder="...or paste log lines here (auth.log / DHCP / firewall format)"></textarea>
+    <button type="submit">Ingest pasted log</button>
+  </form>
+  <form action="{{ url_for('ingest_route') }}" method="post" style="display:inline">
+    <input type="hidden" name="demo" value="1">
+    <button type="submit">Ingest the demo log</button>
+  </form>
+  <p class="sub">Supported lines: sshd failed/accepted, sudo failures, DHCPACK, "Connection from X to port N". Anything else is kept as unparsed.</p>
+</div>
+
+<div class="card">
+  <h2>Network health</h2>
+  <p><span class="stat">{{ stats.last_score if stats.last_score is not none else '—' }}</span>/100 last score</p>
+  <p class="sub">Open alerts: <span class="sev-HIGH">{{ stats.open_high }} HIGH</span> ·
+     <span class="sev-MEDIUM">{{ stats.open_medium }} MEDIUM</span> ·
+     <span class="sev-LOW">{{ stats.open_low }} LOW</span><br>
+     Events stored: {{ stats.total_events }} · Alerts total: {{ stats.total_alerts }} ·
+     Devices known: {{ stats.total_devices }}</p>
+  {% if event_counts %}
+  <p class="sub">Events by type: {% for t, c in event_counts.items() %}{{ t }} {{ c }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Open alerts ({{ alerts|length }})</h2>
+  {% if alerts %}
+  <table>
+    <tr><th>#</th><th>Severity</th><th>Alert</th><th>IP</th><th>When</th><th></th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td><a href="{{ url_for('alert_detail', alert_id=a.id) }}">{{ a.id }}</a></td>
+      <td class="sev-{{ a.severity }}">{{ a.severity }}</td>
+      <td>{{ a.title }}</td>
+      <td>{{ a.ip or '—' }}</td>
+      <td>{{ a.created_at }}</td>
+      <td>
+        <form action="{{ url_for('ack_alert', alert_id=a.id) }}" method="post" style="display:inline"><button type="submit">Acknowledge</button></form>
+        <form action="{{ url_for('resolve_alert', alert_id=a.id) }}" method="post" style="display:inline"><button type="submit">Resolve</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="sub">No open alerts. Ingest a log (or the demo) to check for intrusions.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Device inventory ({{ devices|length }})</h2>
+  {% if devices %}
+  <table>
+    <tr><th>MAC</th><th>IP</th><th>Hostname</th><th>Trusted</th><th>Last seen</th><th></th></tr>
+    {% for d in devices %}
+    <tr>
+      <td>{{ d.mac }}</td><td>{{ d.ip or '—' }}</td><td>{{ d.hostname or '—' }}</td>
+      <td>{{ 'yes' if d.trusted else 'NO — unknown' }}</td><td>{{ d.last_seen }}</td>
+      <td>
+        {% if d.trusted %}
+        <form action="{{ url_for('untrust_device', mac=d.mac) }}" method="post"><button type="submit">Mark unknown</button></form>
+        {% else %}
+        <form action="{{ url_for('trust_device', mac=d.mac) }}" method="post"><button type="submit">Trust this device</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="sub">No devices yet — they appear when a log with DHCP lines is ingested.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Recent events ({{ events|length }})</h2>
+  {% if events %}
+  <table>
+    <tr><th>Time</th><th>Type</th><th>IP</th><th>User</th><th>Raw line</th></tr>
+    {% for e in events %}
+    <tr>
+      <td>{{ e.ts or '—' }}</td><td>{{ e.type }}</td><td>{{ e.ip or '—' }}</td>
+      <td>{{ e.user or '—' }}</td><td class="sub">{{ e.raw }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Ingestions ({{ ingestions|length }})</h2>
+  {% if ingestions %}
+  <table>
+    <tr><th>#</th><th>Source</th><th>Events</th><th>Alerts</th><th>Score</th><th>When</th><th></th></tr>
+    {% for i in ingestions %}
+    <tr>
+      <td>{{ i.id }}</td><td>{{ i.source }}</td><td>{{ i.events_parsed }}</td>
+      <td>{{ i.alerts_found }}</td><td>{{ i.score }}/100</td><td>{{ i.created_at }}</td>
+      <td><a href="{{ url_for('report', ingestion_id=i.id) }}">Markdown report</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<footer class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</footer>
+</main>
+</body>
+</html>

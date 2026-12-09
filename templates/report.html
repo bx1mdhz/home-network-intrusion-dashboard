@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert #{{ alert.id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>Alert #{{ alert.id }} <small>{{ alert.type }}</small></h1>
+<div class="card">
+  <p><span class="sev-{{ alert.severity }}"><strong>{{ alert.severity }}</strong></span> — {{ alert.title }}</p>
+  <p>{{ alert.detail }}</p>
+  <p class="sub">IP: {{ alert.ip or '—' }} | MAC: {{ alert.mac or '—' }} | Status: {{ alert.status }} | Detected: {{ alert.created_at }}</p>
+  <form action="{{ url_for('ack_alert', alert_id=alert.id) }}" method="post" style="display:inline"><button type="submit">Acknowledge</button></form>
+  <form action="{{ url_for('resolve_alert', alert_id=alert.id) }}" method="post" style="display:inline"><button type="submit">Resolve</button></form>
+  <a class="btn" href="{{ url_for('index') }}">Back to dashboard</a>
+</div>
+<footer class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</footer>
+</main>
+</body>
+</html>
